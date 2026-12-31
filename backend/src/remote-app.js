@@ -5,15 +5,22 @@ import helmet from 'helmet';
 import env from './config/remote-env.js';
 import pool from './config/mysql.js';
 
+import errorHandler from './middlewares/errorHandler.js';
+
 const app = express();
 
 // Sécurité
 app.disable('x-powered-by');
+
 app.use(helmet());
 
 // Lecture des requêtes
 app.use(express.json({ limit: '1mb' }));
-app.use(express.urlencoded({ extended: true }));
+
+app.use(express.urlencoded({
+    extended: true,
+    limit: '1mb'
+}));
 
 // Route principale
 app.get('/', (req, res) => {
@@ -25,7 +32,7 @@ app.get('/', (req, res) => {
     });
 });
 
-// Vérification de l'état du serveur
+// Vérification de l'état du serveur distant
 app.get('/api/health', async (req, res) => {
 
     try {
@@ -44,7 +51,7 @@ app.get('/api/health', async (req, res) => {
 
     } catch (error) {
 
-        console.error('[MySQL Health]', error.message);
+        console.error('[MySQL Health]', error.code);
 
         return res.status(503).json({
             success: false,
@@ -57,12 +64,17 @@ app.get('/api/health', async (req, res) => {
     }
 });
 
-// Routes introuvables
-app.use((req, res) => {
-    return res.status(404).json({
-        success: false,
-        message: 'Route introuvable'
-    });
+// Gestion des routes introuvables
+app.use((req, res, next) => {
+
+    const error = new Error('Route introuvable');
+
+    error.statusCode = 404;
+
+    next(error);
 });
+
+// Gestion centralisée des erreurs
+app.use(errorHandler);
 
 export default app;
