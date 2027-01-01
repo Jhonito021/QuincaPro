@@ -14,13 +14,18 @@ import {
     startBackend,
     stopBackend,
     waitForBackend,
-    getLocalOrigin
+    getLocalOrigin,
+    isBackendReady
 } from './backend.js';
 
 import {
     registerIpcHandlers,
     unregisterIpcHandlers
 } from './ipc.js';
+
+import {
+    configureApiSecurity
+} from './apiSecurity.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -33,8 +38,25 @@ const FRONTEND_URL = isDevelopment
 
 let mainWindow = null;
 
+let isQuitting = false;
+
+let shutdownCompleted = false;
+
 // Création de la fenêtre principale
 function createMainWindow() {
+
+    if (isQuitting) {
+
+        return;
+    }
+
+    // Vérifier le backend en production
+    if (!isDevelopment && !isBackendReady()) {
+
+        throw new Error(
+            "Le backend local n'est pas disponible."
+        );
+    }
 
     mainWindow = new BrowserWindow({
 
@@ -80,6 +102,16 @@ function createMainWindow() {
         }
     });
 
+    // Activer la protection HTTP en production
+    if (!isDevelopment) {
+
+        configureApiSecurity(mainWindow);
+
+        console.log(
+            '[Sécurité] Protection API activée.'
+        );
+    }
+
     // Supprimer le menu Electron
     Menu.setApplicationMenu(null);
 
@@ -101,7 +133,7 @@ function createMainWindow() {
         }
     );
 
-    // Bloquer les redirections non autorisées
+    // Bloquer les redirections
     mainWindow.webContents.on(
         'will-redirect',
         (event) => {
@@ -111,18 +143,30 @@ function createMainWindow() {
         }
     );
 
-    // Afficher la fenêtre lorsqu'elle est prête
+    // Afficher la fenêtre
     mainWindow.once('ready-to-show', () => {
 
-        mainWindow.maximize();
+        if (
+            mainWindow &&
+            !mainWindow.isDestroyed() &&
+            !isQuitting
+        ) {
 
-        mainWindow.show();
+            mainWindow.maximize();
+
+            mainWindow.show();
+        }
 
     });
 
     // Charger le frontend
     mainWindow.loadURL(FRONTEND_URL)
         .catch((error) => {
+
+            if (isQuitting) {
+
+                return;
+            }
 
             console.error(
                 '[Electron] Erreur de chargement :',
@@ -146,10 +190,37 @@ function createMainWindow() {
     });
 }
 
+// Gestion des erreurs de démarrage
+function handleStartupError(error) {
+
+    if (isQuitting) {
+
+        return;
+    }
+
+    console.error(
+        '[QuincaPro] Erreur de démarrage :',
+        error
+    );
+
+    dialog.showErrorBox(
+        'Erreur de démarrage',
+        error.message ||
+        'Impossible de démarrer QuincaPro.'
+    );
+
+    app.quit();
+}
+
 // Initialisation de l'application
 async function initializeApplication() {
 
     try {
+
+        if (isQuitting) {
+
+            return;
+        }
 
         app.setAppUserModelId(
             'com.quincapro.desktop'
@@ -158,7 +229,7 @@ async function initializeApplication() {
         // Initialiser les communications IPC
         registerIpcHandlers();
 
-        // Démarrer le backend embarqué en production
+        // Démarrer le backend embarqué
         if (!isDevelopment) {
 
             console.log(
@@ -170,8 +241,13 @@ async function initializeApplication() {
             await waitForBackend();
 
             console.log(
-                '[QuincaPro] Backend local disponible.'
+                '[QuincaPro] Backend local vérifié.'
             );
+        }
+
+        if (isQuitting) {
+
+            return;
         }
 
         console.log(
@@ -183,27 +259,74 @@ async function initializeApplication() {
 
         app.on('activate', () => {
 
+            if (isQuitting) {
+
+                return;
+            }
+
             if (
                 BrowserWindow.getAllWindows().length === 0
             ) {
 
-                createMainWindow();
+                try {
 
+                    createMainWindow();
+
+                } catch (error) {
+
+                    handleStartupError(error);
+
+                }
             }
         });
 
     } catch (error) {
 
-        console.error(
-            '[QuincaPro] Erreur de démarrage :',
-            error
+        handleStartupError(error);
+
+    }
+}
+
+// Arrêt propre de l'application
+async function shutdownApplication() {
+
+    if (isQuitting) {
+
+        return;
+    }
+
+    isQuitting = true;
+
+    console.log(
+        '[QuincaPro] Fermeture en cours...'
+    );
+
+    try {
+
+        // Désactiver les communications IPC
+        unregisterIpcHandlers();
+
+        // Attendre l'arrêt du backend embarqué
+        if (!isDevelopment) {
+
+            await stopBackend();
+
+        }
+
+        console.log(
+            '[QuincaPro] Procédure de fermeture terminée.'
         );
 
-        dialog.showErrorBox(
-            'Erreur de démarrage',
-            error.message ||
-            'Impossible de démarrer QuincaPro.'
+    } catch (error) {
+
+        console.error(
+            '[QuincaPro] Erreur pendant la fermeture :',
+            error.message
         );
+
+    } finally {
+
+        shutdownCompleted = true;
 
         app.quit();
 
@@ -222,7 +345,12 @@ if (!hasSingleInstanceLock) {
 
     app.on('second-instance', () => {
 
-        if (mainWindow) {
+        if (isQuitting) {
+
+            return;
+        }
+
+        if (mainWindow && !mainWindow.isDestroyed()) {
 
             if (mainWindow.isMinimized()) {
 
@@ -239,22 +367,29 @@ if (!hasSingleInstanceLock) {
     app.whenReady()
         .then(initializeApplication);
 
-    // Nettoyage avant fermeture
-    app.on('before-quit', () => {
+    // Intercepter la fermeture d'Electron
+    app.on('before-quit', (event) => {
 
-        unregisterIpcHandlers();
+        // Autoriser la fermeture après le nettoyage
+        if (shutdownCompleted) {
 
-        if (!isDevelopment) {
-
-            stopBackend();
-
+            return;
         }
+
+        // Attendre l'arrêt du backend
+        event.preventDefault();
+
+        void shutdownApplication();
+
     });
 
     // Fermer l'application
     app.on('window-all-closed', () => {
 
-        if (process.platform !== 'darwin') {
+        if (
+            process.platform !== 'darwin' &&
+            !isQuitting
+        ) {
 
             app.quit();
 

@@ -1,0 +1,39 @@
+
+appId: com.quincapro.desktop
+
+productName: QuincaPro
+
+asar: true
+
+directories:
+  output: release-test
+
+files:
+  - main.js
+  - preload.js
+  - backend.js
+  - storage.js
+  - ipc.js
+  - security.js
+  - apiSecurity.js
+  - package.json
+
+extraResources:
+  - from: "${env.QUINCAPRO_TEST_BACKEND}"
+    to: backend
+    filter:
+      - "src/**/*"
+      - "node_modules/**/*"
+      - "package.json"
+      - "package-lock.json"
+
+  - from: "../frontend/dist"
+    to: frontend/dist
+    filter:
+      - "**/*"
+
+npmRebuild: false
+
+win:
+  target:
+    - dir

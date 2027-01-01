@@ -23,11 +23,24 @@ const LOCAL_PORT = 3001;
 const LOCAL_ORIGIN = `http://${LOCAL_HOST}:${LOCAL_PORT}`;
 
 let backendProcess = null;
+let backendReady = false;
+let backendError = null;
+let backendStopPromise = null;
 
 // Adresse du serveur local
 export function getLocalOrigin() {
 
     return LOCAL_ORIGIN;
+}
+
+// Vérifier la disponibilité du backend
+export function isBackendReady() {
+
+    return (
+        backendProcess !== null &&
+        backendReady &&
+        !backendStopPromise
+    );
 }
 
 // Emplacement du backend
@@ -85,10 +98,20 @@ function getDatabasePath() {
 // Démarrer le backend local
 export function startBackend() {
 
+    if (backendStopPromise) {
+
+        throw new Error(
+            'Le backend est en cours de fermeture.'
+        );
+    }
+
     if (backendProcess) {
 
         return backendProcess;
     }
+
+    backendReady = false;
+    backendError = null;
 
     const backendDirectory = getBackendDirectory();
 
@@ -110,7 +133,7 @@ export function startBackend() {
         );
     }
 
-    // Vérifier le frontend en production
+    // Vérifier le frontend compilé
     if (app.isPackaged) {
 
         const indexFile = path.join(
@@ -126,12 +149,11 @@ export function startBackend() {
         }
     }
 
-    // Générer un jeton unique
+    // Générer le jeton local
     const localToken = generateLocalToken();
 
     try {
 
-        // Création du processus backend
         backendProcess = utilityProcess.fork(
 
             serverPath,
@@ -189,15 +211,17 @@ export function startBackend() {
         throw error;
     }
 
+    const currentProcess = backendProcess;
+
     // Journaux du backend
-    backendProcess.stdout?.on('data', (data) => {
+    currentProcess.stdout?.on('data', (data) => {
 
         console.log(
             `[Backend] ${data.toString().trim()}`
         );
     });
 
-    backendProcess.stderr?.on('data', (data) => {
+    currentProcess.stderr?.on('data', (data) => {
 
         console.error(
             `[Backend] ${data.toString().trim()}`
@@ -205,55 +229,226 @@ export function startBackend() {
     });
 
     // Démarrage du processus
-    backendProcess.on('spawn', () => {
+    currentProcess.on('spawn', () => {
 
         console.log(
-            '[Electron] Backend local démarré.'
-        );
-
-        console.log(
-            `[API] Adresse : ${LOCAL_ORIGIN}`
+            '[Electron] Processus backend créé.'
         );
 
         console.log(
             `[SQLite] Base utilisée : ${databasePath}`
         );
+    });
 
-        console.log(
-            `[Frontend] Chemin : ${frontendDirectory}`
-        );
+    // Réception des messages privés
+    currentProcess.on('message', (message) => {
 
-        console.log(
-            '[Sécurité] Jeton local initialisé.'
-        );
+        if (
+            backendProcess !== currentProcess ||
+            backendStopPromise
+        ) {
+
+            return;
+        }
+
+        if (message?.type === 'backend:ready') {
+
+            const isValid =
+                message.application === 'QuincaPro' &&
+                message.version === app.getVersion() &&
+                message.host === LOCAL_HOST &&
+                message.port === LOCAL_PORT &&
+                message.pid === currentProcess.pid;
+
+            if (!isValid) {
+
+                backendReady = false;
+
+                backendError = new Error(
+                    'Identité du backend invalide.'
+                );
+
+                currentProcess.kill();
+
+                return;
+            }
+
+            backendReady = true;
+
+            console.log(
+                '[Sécurité] Identité du backend vérifiée.'
+            );
+
+            console.log(
+                `[API] Disponible : ${LOCAL_ORIGIN}`
+            );
+        }
+
+        if (message?.type === 'backend:error') {
+
+            backendReady = false;
+
+            backendError = new Error(
+                `Erreur backend : ${message.code || 'UNKNOWN'}`
+            );
+        }
     });
 
     // Arrêt du processus
-    backendProcess.on('exit', (code) => {
+    currentProcess.on('exit', (code) => {
 
         console.log(
             `[Electron] Backend arrêté. Code : ${code}`
         );
 
-        backendProcess = null;
+        if (backendProcess === currentProcess) {
 
-        clearLocalToken();
+            backendProcess = null;
+
+            backendReady = false;
+
+            clearLocalToken();
+        }
     });
 
-    return backendProcess;
+    return currentProcess;
 }
 
-// Arrêter le backend
-export function stopBackend() {
+// Arrêter proprement le backend
+export function stopBackend(timeout = 15000) {
+
+    backendReady = false;
+
+    // Éviter plusieurs demandes d'arrêt
+    if (backendStopPromise) {
+
+        return backendStopPromise;
+    }
 
     if (!backendProcess) {
 
         clearLocalToken();
 
-        return;
+        return Promise.resolve();
     }
 
-    backendProcess.kill();
+    const currentProcess = backendProcess;
+
+    backendStopPromise = new Promise((resolve, reject) => {
+
+        let shutdownTimer = null;
+        let forceTimer = null;
+
+        let forcedShutdown = false;
+
+        function cleanup() {
+
+            clearTimeout(shutdownTimer);
+            clearTimeout(forceTimer);
+
+            currentProcess.removeListener(
+                'exit',
+                onExit
+            );
+        }
+
+        function onExit(code) {
+
+            cleanup();
+
+            if (code === 0 && !forcedShutdown) {
+
+                console.log(
+                    '[Electron] Backend fermé proprement.'
+                );
+
+            } else {
+
+                console.warn(
+                    `[Electron] Backend fermé. Code : ${code}`
+                );
+            }
+
+            resolve();
+        }
+
+        function forceShutdown() {
+
+            if (forcedShutdown) {
+
+                return;
+            }
+
+            forcedShutdown = true;
+
+            clearTimeout(shutdownTimer);
+
+            console.warn(
+                '[Electron] Arrêt forcé du backend.'
+            );
+
+            forceTimer = setTimeout(() => {
+
+                cleanup();
+
+                reject(
+                    new Error(
+                        "Impossible de confirmer l'arrêt du backend."
+                    )
+                );
+
+            }, 3000);
+
+            try {
+
+                currentProcess.kill();
+
+            } catch (error) {
+
+                cleanup();
+
+                reject(error);
+            }
+        }
+
+        // Attendre la fermeture effective
+        currentProcess.once('exit', onExit);
+
+        // Arrêt forcé si le délai est dépassé
+        shutdownTimer = setTimeout(
+            forceShutdown,
+            timeout
+        );
+
+        try {
+
+            console.log(
+                '[Electron] Demande d’arrêt propre du backend...'
+            );
+
+            currentProcess.postMessage({
+
+                type: 'backend:shutdown'
+
+            });
+
+        } catch (error) {
+
+            console.error(
+                '[Electron] Erreur de communication :',
+                error.message
+            );
+
+            forceShutdown();
+        }
+
+    }).finally(() => {
+
+        backendStopPromise = null;
+
+    });
+
+    return backendStopPromise;
 }
 
 // Attendre la disponibilité du backend
@@ -261,60 +456,95 @@ export async function waitForBackend(timeout = 30000) {
 
     const startedAt = Date.now();
 
+    const currentProcess = backendProcess;
+
+    if (!currentProcess) {
+
+        throw new Error(
+            'Le processus backend est introuvable.'
+        );
+    }
+
     while (Date.now() - startedAt < timeout) {
 
-        if (!backendProcess) {
+        if (backendError) {
+
+            throw backendError;
+        }
+
+        if (backendProcess !== currentProcess) {
 
             throw new Error(
                 'Le processus backend est arrêté.'
             );
         }
 
-        try {
+        if (backendStopPromise) {
 
-            const response = await fetch(
-
-                `${LOCAL_ORIGIN}/api/health`,
-
-                {
-
-                    headers: {
-
-                        'X-QuincaPro-Token': getLocalToken()
-
-                    },
-
-                    redirect: 'error',
-
-                    signal: AbortSignal.timeout(1000)
-
-                }
+            throw new Error(
+                'Le backend est en cours de fermeture.'
             );
+        }
 
-            if (response.ok) {
+        // Ne jamais envoyer le jeton avant
+        // la réception du signal privé
+        if (backendReady) {
 
-                const data = await response.json();
+            try {
 
-                if (
-                    backendProcess &&
-                    data.success === true &&
-                    data.application === 'QuincaPro'
-                ) {
+                const response = await fetch(
 
-                    return true;
+                    `${LOCAL_ORIGIN}/api/health`,
+
+                    {
+
+                        headers: {
+
+                            'X-QuincaPro-Token':
+                                getLocalToken()
+
+                        },
+
+                        redirect: 'error',
+
+                        signal: AbortSignal.timeout(1000)
+
+                    }
+                );
+
+                if (response.ok) {
+
+                    const data = await response.json();
+
+                    if (
+                        backendProcess === currentProcess &&
+                        isBackendReady() &&
+                        data.success === true &&
+                        data.application === 'QuincaPro' &&
+                        data.version === app.getVersion()
+                    ) {
+
+                        console.log(
+                            '[Sécurité] API locale vérifiée.'
+                        );
+
+                        return true;
+                    }
                 }
-            }
 
-        } catch {
-            // Le serveur est encore en démarrage
+            } catch {
+                // Attendre la disponibilité de l'API
+            }
         }
 
         await new Promise((resolve) => {
 
-            setTimeout(resolve, 500);
+            setTimeout(resolve, 250);
 
         });
     }
+
+    backendReady = false;
 
     throw new Error(
         'Le backend local ne répond pas.'
