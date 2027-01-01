@@ -6,11 +6,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import env from './config/env.js';
-
 import localSecurity from './middlewares/localSecurity.js';
 import errorHandler from './middlewares/errorHandler.js';
-
 import authRoutes from './modules/auth/auth.local.routes.js';
+import usersRoutes from './modules/users/users.local.routes.js';
 
 const app = express();
 
@@ -66,10 +65,12 @@ app.get('/api/health', (req, res) => {
     });
 });
 
-/**
- * Module 01 — Authentification.
- */
+
+// Module 01 — Authentification.
 app.use('/api/auth', authRoutes);
+// Module 02 — Utilisateurs.
+app.use('/api/users', usersRoutes);
+
 
 /**
  * Interface frontend en production.

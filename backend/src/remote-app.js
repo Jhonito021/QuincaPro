@@ -6,8 +6,8 @@ import env from './config/remote-env.js';
 import pool from './config/mysql.js';
 
 import errorHandler from './middlewares/errorHandler.js';
-
 import authRoutes from './modules/auth/auth.remote.routes.js';
+import usersRoutes from './modules/users/users.remote.routes.js';
 
 const app = express();
 
@@ -64,10 +64,10 @@ app.get('/api/health', async (req, res) => {
     }
 });
 
-/**
- * Module 01 — Authentification distante.
- */
+// Module 01 — Authentification distante.
 app.use('/api/auth', authRoutes);
+// Module 02 — Utilisateurs distants.
+app.use('/api/users', usersRoutes);
 
 /**
  * Routes introuvables.
