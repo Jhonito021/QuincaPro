@@ -2,12 +2,13 @@
 import axios from 'axios';
 
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL
-        || 'http://127.0.0.1:3001/api',
+    baseURL:
+        import.meta.env.VITE_API_URL ||
+        'http://127.0.0.1:3001/api',
 
-    timeout: Number(
-        import.meta.env.VITE_API_TIMEOUT || 10000
-    ),
+    timeout:
+        Number(import.meta.env.VITE_API_TIMEOUT) ||
+        10000,
 
     headers: {
         Accept: 'application/json',
@@ -15,33 +16,86 @@ const api = axios.create({
     }
 });
 
-// Intercepteur des requêtes
+let tokenProvider = () => null;
+let unauthorizedHandler = () => {};
+
+export function configureAuthInterceptors({
+    getToken,
+    onUnauthorized
+} = {}) {
+    tokenProvider = getToken || (() => null);
+
+    unauthorizedHandler =
+        onUnauthorized || (() => {});
+}
+
 api.interceptors.request.use(
-    (config) => {
-        return config;
-    },
-    (error) => {
-        return Promise.reject(error);
-    }
-);
+    config => {
+        const token = tokenProvider();
 
-// Intercepteur des réponses
-api.interceptors.response.use(
-    (response) => {
-        return response;
-    },
-    (error) => {
-        let message = 'Une erreur inattendue est survenue.';
+        const base = new URL(api.defaults.baseURL);
 
-        if (error.code === 'ECONNABORTED') {
-            message = 'Le serveur met trop de temps à répondre.';
-        } else if (!error.response) {
-            message = 'Le serveur local est inaccessible.';
+        const target = new URL(
+            api.getUri(config),
+            base
+        );
+
+        if (
+            token &&
+            target.origin === base.origin &&
+            target.pathname.startsWith('/api/') &&
+            target.pathname !== '/api/auth/login'
+        ) {
+            config.headers.Authorization =
+                `Bearer ${token}`;
         } else {
-            message = error.response.data?.message || message;
+            config.headers.delete('Authorization');
         }
 
-        error.userMessage = message;
+        return config;
+    },
+
+    error => Promise.reject(error)
+);
+
+api.interceptors.response.use(
+    response => response,
+
+    error => {
+        const status = error.response?.status;
+
+        const requestUrl = error.config?.url || '';
+
+        if (
+            status === 401 &&
+            !requestUrl.endsWith('/auth/login')
+        ) {
+            const currentToken = tokenProvider();
+
+            const sentToken =
+                error.config?.headers?.Authorization;
+
+            if (
+                currentToken &&
+                sentToken === `Bearer ${currentToken}`
+            ) {
+                unauthorizedHandler();
+            }
+        }
+
+        if (error.code === 'ECONNABORTED') {
+            error.userMessage =
+                'Le serveur met trop de temps à répondre.';
+
+        } else if (!error.response) {
+            error.userMessage =
+                'Impossible de joindre le serveur local.';
+
+        } else {
+            error.userMessage =
+                error.response.data?.message ||
+                'Une erreur est survenue.';
+        }
 
         return Promise.reject(error);
     }

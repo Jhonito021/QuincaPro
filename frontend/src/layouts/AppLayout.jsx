@@ -39,111 +39,43 @@ const menuGroups = [
     {
         title: 'Général',
         items: [
-            {
-                label: 'Tableau de bord',
-                path: '/dashboard',
-                icon: LayoutDashboard
-            }
+            { label: 'Tableau de bord', path: '/dashboard', icon: LayoutDashboard }
         ]
     },
     {
         title: 'Gestion commerciale',
         items: [
-            {
-                label: 'Articles',
-                path: '/products',
-                icon: Package
-            },
-            {
-                label: 'Catégories',
-                path: '/categories',
-                icon: Layers
-            },
-            {
-                label: 'Unités',
-                path: '/units',
-                icon: Ruler
-            },
-            {
-                label: 'Ventes',
-                path: '/sales',
-                icon: ShoppingCart
-            },
-            {
-                label: 'Clients',
-                path: '/customers',
-                icon: Users
-            },
-            {
-                label: 'Fournisseurs',
-                path: '/suppliers',
-                icon: Truck
-            },
-            {
-                label: 'Approvisionnements',
-                path: '/supplies',
-                icon: PackagePlus
-            }
+            { label: 'Articles', path: '/products', icon: Package },
+            { label: 'Catégories', path: '/categories', icon: Layers },
+            { label: 'Unités', path: '/units', icon: Ruler },
+            { label: 'Ventes', path: '/sales', icon: ShoppingCart },
+            { label: 'Clients', path: '/customers', icon: Users },
+            { label: 'Fournisseurs', path: '/suppliers', icon: Truck },
+            { label: 'Approvisionnements', path: '/supplies', icon: PackagePlus }
         ]
     },
     {
         title: 'Gestion des stocks',
         items: [
-            {
-                label: 'Stocks',
-                path: '/stocks',
-                icon: Warehouse
-            },
-            {
-                label: 'Inventaires',
-                path: '/inventories',
-                icon: ClipboardList
-            },
-            {
-                label: 'Pertes et casses',
-                path: '/losses',
-                icon: PackageX
-            }
+            { label: 'Stocks', path: '/stocks', icon: Warehouse },
+            { label: 'Inventaires', path: '/inventories', icon: ClipboardList },
+            { label: 'Pertes et casses', path: '/losses', icon: PackageX }
         ]
     },
     {
         title: 'Analyses',
         items: [
-            {
-                label: 'Finances',
-                path: '/finances',
-                icon: Wallet
-            },
-            {
-                label: 'Rapports',
-                path: '/reports',
-                icon: ChartBar
-            }
+            { label: 'Finances', path: '/finances', icon: Wallet },
+            { label: 'Rapports', path: '/reports', icon: ChartBar }
         ]
     },
     {
         title: 'Administration',
         items: [
-            {
-                label: 'Utilisateurs',
-                path: '/users',
-                icon: Shield
-            },
-            {
-                label: 'Synchronisation',
-                path: '/sync',
-                icon: RefreshCw
-            },
-            {
-                label: 'Sauvegardes',
-                path: '/backups',
-                icon: DatabaseBackup
-            },
-            {
-                label: 'Paramètres',
-                path: '/settings',
-                icon: Settings
-            }
+            { label: 'Utilisateurs', path: '/users', icon: Shield },
+            { label: 'Synchronisation', path: '/sync', icon: RefreshCw },
+            { label: 'Sauvegardes', path: '/backups', icon: DatabaseBackup },
+            { label: 'Paramètres', path: '/settings', icon: Settings }
         ]
     }
 ];
@@ -151,41 +83,25 @@ const menuGroups = [
 export default function AppLayout() {
 
     const [collapsed, setCollapsed] = useState(false);
+    const { theme, setTheme } = useTheme();
 
-    const {
-        theme,
-        setTheme
-    } = useTheme();
+    const appName = import.meta.env.VITE_APP_NAME || 'QuincaPro';
 
-    const appName =
-        import.meta.env.VITE_APP_NAME || 'QuincaPro';
+    const appVersion = import.meta.env.VITE_APP_VERSION || '1.0.0';
 
-    const appVersion =
-        import.meta.env.VITE_APP_VERSION || '1.0.0';
-
-    const ThemeIcon = theme === 'system'
-        ? Monitor
-        : theme === 'dark'
-            ? Moon
-            : Sun;
+    const ThemeIcon = theme === 'system' ? Monitor : theme === 'dark' ? Moon : Sun;
 
     // Changer le thème
     function changeTheme() {
 
         const themes = ['light', 'dark', 'system'];
-
-        const nextIndex =
-            (themes.indexOf(theme) + 1) % themes.length;
+        const nextIndex = (themes.indexOf(theme) + 1) % themes.length;
 
         setTheme(themes[nextIndex]);
     }
 
     return (
-        <div
-            className={`app-layout ${
-                collapsed ? 'sidebar-collapsed' : ''
-            }`}
-        >
+        <div className={`app-layout ${ collapsed ? 'sidebar-collapsed' : '' }`} >
 
             {/* BARRE LATÉRALE */}
             <aside className="app-sidebar">
@@ -212,17 +128,11 @@ export default function AppLayout() {
                 </div>
 
                 {/* Navigation */}
-                <nav
-                    className="sidebar-navigation"
-                    aria-label="Navigation principale"
-                >
+                <nav className="sidebar-navigation" aria-label="Navigation principale" >
 
                     {menuGroups.map((group) => (
 
-                        <div
-                            className="sidebar-group"
-                            key={group.title}
-                        >
+                        <div className="sidebar-group" key={group.title} >
 
                             {!collapsed && (
                                 <div className="sidebar-group-title">
