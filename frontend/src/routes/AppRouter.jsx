@@ -1,3 +1,4 @@
+
 import {
     HashRouter,
     Routes,
@@ -5,146 +6,234 @@ import {
     Navigate
 } from 'react-router-dom';
 
-import AppLayout from '../layouts/AppLayout';
+import AppLayout from '../layouts/AppLayout.jsx';
 
-// Page temporaire
+import LoginPage from '../modules/auth/LoginPage.jsx';
+
+import ProtectedRoute from './ProtectedRoute.jsx';
+
 function PlaceholderPage({ title }) {
     return (
-        <div>
+        <div className="page-container">
             <h1>{title}</h1>
 
-            <p style={{
-                marginTop: '8px',
-                color: 'var(--color-text-secondary)'
-            }}>
+            <p>
                 Ce module sera disponible prochainement.
             </p>
         </div>
     );
 }
 
-// Routeur principal
 export default function AppRouter() {
     return (
         <HashRouter>
             <Routes>
 
-                {/* Page de connexion */}
+                {/* Route publique */}
+
                 <Route
                     path="/login"
-                    element={<PlaceholderPage title="Connexion" />}
+                    element={<LoginPage />}
                 />
 
-                {/* Interface principale */}
-                <Route path="/" element={<AppLayout />}>
+                {/* Routes authentifiées */}
+
+                <Route element={<ProtectedRoute />}>
 
                     <Route
-                        index
-                        element={<Navigate to="/dashboard" replace />}
-                    />
+                        path="/"
+                        element={<AppLayout />}
+                    >
 
-                    {/* Tableau de bord */}
-                    <Route
-                        path="dashboard"
-                        element={<PlaceholderPage title="Tableau de bord" />}
-                    />
+                        <Route
+                            index
+                            element={
+                                <Navigate
+                                    to="/dashboard"
+                                    replace
+                                />
+                            }
+                        />
 
-                    {/* Gestion commerciale */}
-                    <Route
-                        path="products"
-                        element={<PlaceholderPage title="Articles" />}
-                    />
+                        {/* Administrateur et caissier */}
 
-                    <Route
-                        path="categories"
-                        element={<PlaceholderPage title="Catégories" />}
-                    />
+                        <Route
+                            path="dashboard"
+                            element={
+                                <PlaceholderPage
+                                    title="Tableau de bord"
+                                />
+                            }
+                        />
 
-                    <Route
-                        path="units"
-                        element={<PlaceholderPage title="Unités" />}
-                    />
+                        <Route
+                            path="products"
+                            element={
+                                <PlaceholderPage
+                                    title="Produits"
+                                />
+                            }
+                        />
 
-                    <Route
-                        path="sales"
-                        element={<PlaceholderPage title="Ventes" />}
-                    />
+                        <Route
+                            path="sales"
+                            element={
+                                <PlaceholderPage
+                                    title="Ventes"
+                                />
+                            }
+                        />
 
-                    <Route
-                        path="customers"
-                        element={<PlaceholderPage title="Clients" />}
-                    />
+                        <Route
+                            path="customers"
+                            element={
+                                <PlaceholderPage
+                                    title="Clients"
+                                />
+                            }
+                        />
 
-                    <Route
-                        path="suppliers"
-                        element={<PlaceholderPage title="Fournisseurs" />}
-                    />
+                        {/* Administrateur uniquement */}
 
-                    <Route
-                        path="supplies"
-                        element={
-                            <PlaceholderPage title="Approvisionnements" />
-                        }
-                    />
+                        <Route
+                            element={
+                                <ProtectedRoute
+                                    roles={['admin']}
+                                />
+                            }
+                        >
 
-                    {/* Gestion des stocks */}
-                    <Route
-                        path="stocks"
-                        element={<PlaceholderPage title="Stocks" />}
-                    />
+                            <Route
+                                path="categories"
+                                element={
+                                    <PlaceholderPage
+                                        title="Catégories"
+                                    />
+                                }
+                            />
 
-                    <Route
-                        path="inventories"
-                        element={<PlaceholderPage title="Inventaires" />}
-                    />
+                            <Route
+                                path="units"
+                                element={
+                                    <PlaceholderPage
+                                        title="Unités"
+                                    />
+                                }
+                            />
 
-                    <Route
-                        path="losses"
-                        element={
-                            <PlaceholderPage title="Pertes et casses" />
-                        }
-                    />
+                            <Route
+                                path="suppliers"
+                                element={
+                                    <PlaceholderPage
+                                        title="Fournisseurs"
+                                    />
+                                }
+                            />
 
-                    {/* Analyses */}
-                    <Route
-                        path="finances"
-                        element={<PlaceholderPage title="Finances" />}
-                    />
+                            <Route
+                                path="supplies"
+                                element={
+                                    <PlaceholderPage
+                                        title="Approvisionnements"
+                                    />
+                                }
+                            />
 
-                    <Route
-                        path="reports"
-                        element={<PlaceholderPage title="Rapports" />}
-                    />
+                            <Route
+                                path="stocks"
+                                element={
+                                    <PlaceholderPage
+                                        title="Stocks"
+                                    />
+                                }
+                            />
 
-                    {/* Administration */}
-                    <Route
-                        path="users"
-                        element={<PlaceholderPage title="Utilisateurs" />}
-                    />
+                            <Route
+                                path="inventories"
+                                element={
+                                    <PlaceholderPage
+                                        title="Inventaires"
+                                    />
+                                }
+                            />
 
-                    <Route
-                        path="sync"
-                        element={
-                            <PlaceholderPage title="Synchronisation" />
-                        }
-                    />
+                            <Route
+                                path="losses"
+                                element={
+                                    <PlaceholderPage
+                                        title="Pertes et casses"
+                                    />
+                                }
+                            />
 
-                    <Route
-                        path="backups"
-                        element={<PlaceholderPage title="Sauvegardes" />}
-                    />
+                            <Route
+                                path="finances"
+                                element={
+                                    <PlaceholderPage
+                                        title="Finances"
+                                    />
+                                }
+                            />
 
-                    <Route
-                        path="settings"
-                        element={<PlaceholderPage title="Paramètres" />}
-                    />
+                            <Route
+                                path="reports"
+                                element={
+                                    <PlaceholderPage
+                                        title="Rapports"
+                                    />
+                                }
+                            />
+
+                            <Route
+                                path="users"
+                                element={
+                                    <PlaceholderPage
+                                        title="Utilisateurs"
+                                    />
+                                }
+                            />
+
+                            <Route
+                                path="sync"
+                                element={
+                                    <PlaceholderPage
+                                        title="Synchronisation"
+                                    />
+                                }
+                            />
+
+                            <Route
+                                path="backups"
+                                element={
+                                    <PlaceholderPage
+                                        title="Sauvegardes"
+                                    />
+                                }
+                            />
+
+                            <Route
+                                path="settings"
+                                element={
+                                    <PlaceholderPage
+                                        title="Paramètres"
+                                    />
+                                }
+                            />
+
+                        </Route>
+
+                    </Route>
 
                 </Route>
 
-                {/* Routes inexistantes */}
                 <Route
                     path="*"
-                    element={<Navigate to="/dashboard" replace />}
+                    element={
+                        <Navigate
+                            to="/dashboard"
+                            replace
+                        />
+                    }
                 />
 
             </Routes>

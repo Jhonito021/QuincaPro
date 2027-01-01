@@ -6,6 +6,14 @@ import {
     Outlet
 } from 'react-router-dom';
 
+import useAuth from '../hooks/useAuth.js';
+
+import UserMenu from '../components/common/UserMenu.jsx';
+
+import {
+    getNavigationByRole
+} from '../constants/navigation.js';
+
 import {
     Hammer,
     LayoutDashboard,
@@ -91,6 +99,12 @@ export default function AppLayout() {
 
     const ThemeIcon = theme === 'system' ? Monitor : theme === 'dark' ? Moon : Sun;
 
+    const { user } = useAuth();
+
+    const visibleMenuGroups = getNavigationByRole(
+        user?.role
+    );
+
     // Changer le thème
     function changeTheme() {
 
@@ -130,7 +144,7 @@ export default function AppLayout() {
                 {/* Navigation */}
                 <nav className="sidebar-navigation" aria-label="Navigation principale" >
 
-                    {menuGroups.map((group) => (
+                    {visibleMenuGroups.map((group) => (
 
                         <div className="sidebar-group" key={group.title} >
 
@@ -235,19 +249,8 @@ export default function AppLayout() {
 
                         {/* Profil utilisateur */}
                         <div className="header-user">
-
-                            <UserCircle size={32} />
-
                             <div className="header-user-info">
-
-                                <strong>
-                                    Mode développement
-                                </strong>
-
-                                <span>
-                                    Non connecté
-                                </span>
-
+                                <UserMenu />
                             </div>
 
                         </div>

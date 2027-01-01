@@ -340,3 +340,81 @@
         max-width: 45vw;
     }
 }
+
+
+/* Utilisateur connecté */
+
+.header-user-menu {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-user-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: #ede9fe;
+    color: #7c3aed;
+}
+
+.header-user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.header-user-info strong {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.header-user-info span {
+    font-size: 11px;
+    opacity: 0.7;
+}
+
+.header-logout-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: transparent;
+    color: inherit;
+
+    cursor: pointer;
+}
+
+.header-logout-button:hover {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.header-logout-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+[data-theme="dark"] .header-user-avatar {
+    background: #4c1d95;
+    color: #ddd6fe;
+}
+
+[data-theme="dark"] .header-logout-button:hover {
+    background: #450a0a;
+    color: #fca5a5;
+}
