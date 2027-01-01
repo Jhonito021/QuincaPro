@@ -7,18 +7,24 @@ import {
 } from 'react-router-dom';
 
 import AppLayout from '../layouts/AppLayout.jsx';
-
-import LoginPage from '../modules/auth/LoginPage.jsx';
-
 import ProtectedRoute from './ProtectedRoute.jsx';
 
+import LoginPage from '../modules/auth/LoginPage.jsx';
+import UsersPage from '../modules/users/UsersPage.jsx';
+
+import { ROLES } from '../constants/roles.js';
+
+/**
+ * Page provisoire pour les modules
+ * qui ne sont pas encore développés.
+ */
 function PlaceholderPage({ title }) {
     return (
-        <div className="page-container">
+        <div className="placeholder-page">
             <h1>{title}</h1>
 
             <p>
-                Ce module sera disponible prochainement.
+                Ce module est en cours de développement.
             </p>
         </div>
     );
@@ -36,7 +42,7 @@ export default function AppRouter() {
                     element={<LoginPage />}
                 />
 
-                {/* Routes authentifiées */}
+                {/* Routes protégées */}
 
                 <Route element={<ProtectedRoute />}>
 
@@ -44,6 +50,8 @@ export default function AppRouter() {
                         path="/"
                         element={<AppLayout />}
                     >
+
+                        {/* Redirection principale */}
 
                         <Route
                             index
@@ -55,7 +63,7 @@ export default function AppRouter() {
                             }
                         />
 
-                        {/* Administrateur et caissier */}
+                        {/* Administrateur et Caissier */}
 
                         <Route
                             path="dashboard"
@@ -93,12 +101,12 @@ export default function AppRouter() {
                             }
                         />
 
-                        {/* Administrateur uniquement */}
+                        {/* Routes réservées à l'administrateur */}
 
                         <Route
                             element={
                                 <ProtectedRoute
-                                    roles={['admin']}
+                                    roles={[ROLES.ADMIN]}
                                 />
                             }
                         >
@@ -184,13 +192,11 @@ export default function AppRouter() {
                                 }
                             />
 
+                            {/* Module 02 - Utilisateurs */}
+
                             <Route
                                 path="users"
-                                element={
-                                    <PlaceholderPage
-                                        title="Utilisateurs"
-                                    />
-                                }
+                                element={<UsersPage />}
                             />
 
                             <Route
@@ -225,6 +231,8 @@ export default function AppRouter() {
                     </Route>
 
                 </Route>
+
+                {/* Route inconnue */}
 
                 <Route
                     path="*"

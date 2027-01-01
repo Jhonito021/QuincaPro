@@ -2052,3 +2052,359 @@
         transition: none;
     }
 }
+
+
+/* ========================================
+   Module utilisateurs - Détails
+======================================== */
+
+.user-detail-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 0 22px;
+    text-align: center;
+}
+
+.user-detail-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+}
+
+.user-detail-avatar.admin {
+    color: #7c3aed;
+    background: #ede9fe;
+}
+
+.user-detail-avatar.cashier {
+    color: #2563eb;
+    background: #dbeafe;
+}
+
+.user-detail-profile h3 {
+    margin: 5px 0 0;
+    font-size: 21px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.user-detail-username {
+    color: #6b7280;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.user-detail-badges {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.user-detail-list {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.user-detail-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.user-detail-row:last-child {
+    border-bottom: none;
+}
+
+.user-detail-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.user-detail-label svg {
+    color: #7c3aed;
+    flex-shrink: 0;
+}
+
+.user-detail-row strong {
+    color: #111827;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.user-detail-reference {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 12px;
+    background: #f9fafb;
+    border-radius: 8px;
+}
+
+.user-detail-reference span {
+    color: #6b7280;
+    font-size: 11px;
+}
+
+.user-detail-reference code {
+    color: #4b5563;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+/* Mode sombre */
+
+[data-theme="dark"] .user-detail-avatar.admin {
+    color: #c4b5fd;
+    background: rgba(124, 58, 237, 0.18);
+}
+
+[data-theme="dark"] .user-detail-avatar.cashier {
+    color: #93c5fd;
+    background: rgba(37, 99, 235, 0.18);
+}
+
+[data-theme="dark"] .user-detail-list,
+[data-theme="dark"] .user-detail-row {
+    border-color: #374151;
+}
+
+[data-theme="dark"] .user-detail-row strong {
+    color: #f9fafb;
+}
+
+[data-theme="dark"] .user-detail-label,
+[data-theme="dark"] .user-detail-username,
+[data-theme="dark"] .user-detail-reference span {
+    color: #9ca3af;
+}
+
+[data-theme="dark"] .user-detail-label svg {
+    color: #a78bfa;
+}
+
+[data-theme="dark"] .user-detail-reference {
+    background: #111827;
+}
+
+[data-theme="dark"] .user-detail-reference code {
+    color: #d1d5db;
+}
+
+
+/* ========================================
+   Module utilisateurs - Mot de passe
+======================================== */
+
+.user-modal-icon.warning {
+    color: #b45309;
+    background: #fef3c7;
+}
+
+.user-modal-target {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+.user-modal-target-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    color: #7c3aed;
+    background: #ede9fe;
+    border-radius: 10px;
+}
+
+.user-modal-target-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.user-modal-target-info strong {
+    color: #111827;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.user-modal-target-info span {
+    color: #6b7280;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+/* Mode sombre */
+
+[data-theme="dark"] .user-modal-icon.warning {
+    color: #fbbf24;
+    background: rgba(217, 119, 6, 0.15);
+}
+
+[data-theme="dark"] .user-modal-target {
+    background: #111827;
+    border-color: #374151;
+}
+
+[data-theme="dark"] .user-modal-target-icon {
+    color: #c4b5fd;
+    background: rgba(124, 58, 237, 0.18);
+}
+
+[data-theme="dark"] .user-modal-target-info strong {
+    color: #f9fafb;
+}
+
+[data-theme="dark"] .user-modal-target-info span {
+    color: #9ca3af;
+}
+
+
+/* ========================================
+   Module utilisateurs - Confirmation
+======================================== */
+
+.user-confirm-dialog {
+    width: min(460px, calc(100vw - 32px));
+}
+
+.user-confirm-top {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: -14px;
+}
+
+.user-confirm-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+}
+
+.user-confirm-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+}
+
+.user-confirm-icon.success {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.user-confirm-icon.warning {
+    color: #b45309;
+    background: #fef3c7;
+}
+
+.user-confirm-icon.danger {
+    color: #dc2626;
+    background: #fee2e2;
+}
+
+.user-confirm-heading h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.user-confirm-heading p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.user-confirm-username {
+    color: #dc2626;
+    overflow-wrap: anywhere;
+}
+
+.user-modal-btn.success {
+    color: #ffffff;
+    background: #15803d;
+    border-color: #15803d;
+}
+
+.user-modal-btn.success:hover:not(:disabled) {
+    background: #166534;
+    border-color: #166534;
+}
+
+.user-modal-btn.warning {
+    color: #ffffff;
+    background: #b45309;
+    border-color: #b45309;
+}
+
+.user-modal-btn.warning:hover:not(:disabled) {
+    background: #92400e;
+    border-color: #92400e;
+}
+
+.user-modal-btn.danger {
+    color: #ffffff;
+    background: #dc2626;
+    border-color: #dc2626;
+}
+
+.user-modal-btn.danger:hover:not(:disabled) {
+    background: #b91c1c;
+    border-color: #b91c1c;
+}
+
+/* Mode sombre */
+
+[data-theme="dark"] .user-confirm-icon.success {
+    color: #4ade80;
+    background: rgba(22, 163, 74, 0.15);
+}
+
+[data-theme="dark"] .user-confirm-icon.warning {
+    color: #fbbf24;
+    background: rgba(217, 119, 6, 0.15);
+}
+
+[data-theme="dark"] .user-confirm-icon.danger {
+    color: #f87171;
+    background: rgba(220, 38, 38, 0.15);
+}
+
+[data-theme="dark"] .user-confirm-heading p {
+    color: #9ca3af;
+}
+
+[data-theme="dark"] .user-confirm-username {
+    color: #f87171;
+}
