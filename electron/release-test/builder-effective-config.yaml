@@ -1,0 +1,36 @@
+directories:
+  output: release-test
+  buildResources: build
+appId: com.quincapro.desktop
+productName: QuincaPro
+asar: true
+files:
+  - filter:
+      - main.js
+      - preload.js
+      - backend.js
+      - storage.js
+      - ipc.js
+      - security.js
+      - apiSecurity.js
+      - package.json
+extraResources:
+  - from: release-test-backend
+    to: backend
+    filter:
+      - src/**/*
+      - package.json
+      - package-lock.json
+  - from: release-test-backend/node_modules
+    to: backend/node_modules
+    filter:
+      - '**/*'
+  - from: ../frontend/dist
+    to: frontend/dist
+    filter:
+      - '**/*'
+npmRebuild: false
+win:
+  target:
+    - dir
+electronVersion: 45.8.3

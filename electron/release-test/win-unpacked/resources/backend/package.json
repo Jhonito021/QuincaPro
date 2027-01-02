@@ -1,0 +1,33 @@
+{
+  "name": "quincapro-backend",
+  "version": "1.0.0",
+  "description": "Backend de QuincaPro",
+  "main": "src/local-server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "concurrently --kill-others-on-fail npm:dev:local npm:dev:remote",
+    "start": "node src/local-server.js",
+    "dev:local": "nodemon src/local-server.js",
+    "dev:remote": "nodemon src/remote-server.js",
+    "start:local": "node src/local-server.js",
+    "start:remote": "node src/remote-server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "mysql2": "^3.27.0"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "nodemon": "^3.1.15"
+  }
+}
