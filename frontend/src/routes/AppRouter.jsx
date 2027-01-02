@@ -14,6 +14,7 @@ import UsersPage from '../modules/users/UsersPage.jsx';
 
 import CategoriesPage from '../modules/categories/CategoriesPage.jsx';
 import UnitsPage from '../modules/units/UnitsPage.jsx';
+import ProductsPage from '../modules/products/ProductsPage.jsx';
 
 import { ROLES } from '../constants/roles.js';
 
@@ -56,9 +57,7 @@ export default function AppRouter() {
 
                         <Route
                             path="products"
-                            element={
-                                <PlaceholderPage title="Produits" />
-                            }
+                            element={<ProductsPage />}
                         />
 
                         <Route
