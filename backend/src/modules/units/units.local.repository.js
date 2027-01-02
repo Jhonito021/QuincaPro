@@ -1,5 +1,5 @@
-import db from './src/config/sqlite.js';
-import pool from './src/config/mysql.js';
+import db from '../../config/sqlite.js';
+
 
 const PUBLIC_COLUMNS = `
     id,

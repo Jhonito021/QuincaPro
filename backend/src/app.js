@@ -10,6 +10,8 @@ import localSecurity from './middlewares/localSecurity.js';
 import errorHandler from './middlewares/errorHandler.js';
 import authRoutes from './modules/auth/auth.local.routes.js';
 import usersRoutes from './modules/users/users.local.routes.js';
+import categoriesLocalRoutes from './modules/categories/categories.local.routes.js';
+import unitsLocalRoutes from './modules/units/units.local.routes.js';
 
 const app = express();
 
@@ -70,6 +72,9 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 // Module 02 — Utilisateurs.
 app.use('/api/users', usersRoutes);
+// Module 03 — Catégories et unités.
+app.use('/api/categories', categoriesLocalRoutes);
+app.use('/api/units', unitsLocalRoutes);
 
 
 /**

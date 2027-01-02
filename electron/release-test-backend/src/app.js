@@ -6,17 +6,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import env from './config/env.js';
-
 import localSecurity from './middlewares/localSecurity.js';
 import errorHandler from './middlewares/errorHandler.js';
+import authRoutes from './modules/auth/auth.local.routes.js';
+import usersRoutes from './modules/users/users.local.routes.js';
+import categoriesLocalRoutes from './modules/categories/categories.local.routes.js';
+import unitsLocalRoutes from './modules/units/units.local.routes.js';
 
-// Initialisation Express
 const app = express();
 
-// Désactiver les informations sur Express
 app.disable('x-powered-by');
 
-// Protection des en-têtes HTTP
 app.use(helmet({
     contentSecurityPolicy: {
         directives: {
@@ -25,15 +25,12 @@ app.use(helmet({
     }
 }));
 
-// Sécurité du serveur local
 app.use(localSecurity);
 
-// Configuration CORS
 app.use(cors({
     origin: env.FRONTEND_URL
 }));
 
-// Configuration des requêtes
 app.use(express.json({
     limit: '1mb'
 }));
@@ -43,46 +40,47 @@ app.use(express.urlencoded({
     limit: '1mb'
 }));
 
-// Informations sur le serveur
 function serverInfo(req, res) {
-
     return res.status(200).json({
-
         application: env.APP_NAME,
-
         version: env.APP_VERSION,
-
         message: `Bienvenue sur le backend ${env.APP_NAME}`
-
     });
 }
 
-// Informations API
+/**
+ * Informations du serveur.
+ */
 app.get('/api', serverInfo);
 
-// Vérification de l'état du serveur
+/**
+ * État du serveur local.
+ */
 app.get('/api/health', (req, res) => {
-
     return res.status(200).json({
-
         success: true,
-
         application: env.APP_NAME,
-
         version: env.APP_VERSION,
-
         status: 'online',
-
         environment: env.NODE_ENV,
-
         timestamp: new Date().toISOString()
-
     });
 });
 
-// Distribution du frontend en production
-if (env.IS_PRODUCTION) {
 
+// Module 01 — Authentification.
+app.use('/api/auth', authRoutes);
+// Module 02 — Utilisateurs.
+app.use('/api/users', usersRoutes);
+// Module 03 — Catégories et unités.
+app.use('/api/categories', categoriesLocalRoutes);
+app.use('/api/units', unitsLocalRoutes);
+
+
+/**
+ * Interface frontend en production.
+ */
+if (env.IS_PRODUCTION) {
     const frontendDirectory = env.FRONTEND_DIST_PATH;
 
     const indexFile = path.join(
@@ -90,15 +88,12 @@ if (env.IS_PRODUCTION) {
         'index.html'
     );
 
-    // Vérifier la présence du frontend compilé
     if (!fs.existsSync(indexFile)) {
-
         throw new Error(
             `Frontend compilé introuvable : ${indexFile}`
         );
     }
 
-    // Servir les fichiers statiques hors des routes API
     const serveFrontend = express.static(
         frontendDirectory,
         {
@@ -109,7 +104,6 @@ if (env.IS_PRODUCTION) {
     );
 
     app.use((req, res, next) => {
-
         if (
             req.path === '/api' ||
             req.path.startsWith('/api/')
@@ -125,15 +119,13 @@ if (env.IS_PRODUCTION) {
     );
 
 } else {
-
-    // Route principale en développement
     app.get('/', serverInfo);
-
 }
 
-// Gestion des routes inexistantes
+/**
+ * Routes introuvables.
+ */
 app.use((req, res, next) => {
-
     const error = new Error('Route introuvable');
 
     error.statusCode = 404;
@@ -141,7 +133,9 @@ app.use((req, res, next) => {
     next(error);
 });
 
-// Gestion centralisée des erreurs
+/**
+ * Gestion globale des erreurs.
+ */
 app.use(errorHandler);
 
 export default app;

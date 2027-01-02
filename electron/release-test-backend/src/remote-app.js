@@ -6,37 +6,43 @@ import env from './config/remote-env.js';
 import pool from './config/mysql.js';
 
 import errorHandler from './middlewares/errorHandler.js';
+import authRoutes from './modules/auth/auth.remote.routes.js';
+import usersRoutes from './modules/users/users.remote.routes.js';
+import categoriesRemoteRoutes from './modules/categories/categories.remote.routes.js';
+import unitsRemoteRoutes from './modules/units/units.remote.routes.js';
 
 const app = express();
 
-// Sécurité
 app.disable('x-powered-by');
 
 app.use(helmet());
 
-// Lecture des requêtes
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({
+    limit: '1mb'
+}));
 
 app.use(express.urlencoded({
     extended: true,
     limit: '1mb'
 }));
 
-// Route principale
+/**
+ * Informations du serveur distant.
+ */
 app.get('/', (req, res) => {
     return res.status(200).json({
         application: env.APP_NAME,
         version: env.APP_VERSION,
         server: 'remote',
-        message: 'Bienvenue sur le serveur central QuincaPro'
+        message: 'Bienvenue sur le serveur distant QuincaPro.'
     });
 });
 
-// Vérification de l'état du serveur distant
+/**
+ * État du serveur distant.
+ */
 app.get('/api/health', async (req, res) => {
-
     try {
-
         await pool.query('SELECT 1');
 
         return res.status(200).json({
@@ -49,13 +55,9 @@ app.get('/api/health', async (req, res) => {
             timestamp: new Date().toISOString()
         });
 
-    } catch (error) {
-
-        console.error('[MySQL Health]', error.code);
-
+    } catch {
         return res.status(503).json({
             success: false,
-            application: env.APP_NAME,
             server: 'remote',
             status: 'degraded',
             database: 'disconnected',
@@ -64,9 +66,20 @@ app.get('/api/health', async (req, res) => {
     }
 });
 
-// Gestion des routes introuvables
-app.use((req, res, next) => {
+// Module 01 — Authentification distante.
+app.use('/api/auth', authRoutes);
 
+// Module 02 — Utilisateurs distants.
+app.use('/api/users', usersRoutes);
+
+// Module 03 — Catégories et unités.
+app.use('/api/categories', categoriesRemoteRoutes);
+app.use('/api/units', unitsRemoteRoutes);
+
+/**
+ * Routes introuvables.
+ */
+app.use((req, res, next) => {
     const error = new Error('Route introuvable');
 
     error.statusCode = 404;
@@ -74,7 +87,9 @@ app.use((req, res, next) => {
     next(error);
 });
 
-// Gestion centralisée des erreurs
+/**
+ * Gestion globale des erreurs.
+ */
 app.use(errorHandler);
 
 export default app;
