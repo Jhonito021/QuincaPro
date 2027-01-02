@@ -453,11 +453,12 @@ export async function changeStatus(
     });
 }
 
+
 /**
- * Suppression logique.
+ * Suppression logique d'une catégorie.
  *
- * La protection des catégories utilisées par
- * des produits sera intégrée au module 04.
+ * Vérification des produits associés
+ * dans la même transaction.
  */
 export async function deleteCategory(actor, id) {
     await requireManage(actor);
@@ -475,6 +476,22 @@ export async function deleteCategory(actor, id) {
             categoryId,
             connection
         );
+
+        const [products] = await connection.execute(`
+            SELECT id
+            FROM products
+            WHERE category_id = ?
+              AND deleted_at IS NULL
+            LIMIT 1
+            FOR UPDATE
+        `, [categoryId]);
+
+        if (products.length > 0) {
+            throw createError(
+                409,
+                'Impossible de supprimer cette catégorie : elle est utilisée par un ou plusieurs produits.'
+            );
+        }
 
         await repository.softDeleteCategory(
             categoryId,

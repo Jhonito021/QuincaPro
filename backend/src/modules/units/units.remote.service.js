@@ -484,11 +484,12 @@ export async function changeStatus(
     });
 }
 
+
 /**
- * Suppression logique.
+ * Suppression logique d'une unité.
  *
- * La protection des unités utilisées par
- * des produits sera intégrée au module 04.
+ * Une unité utilisée par un produit
+ * non supprimé ne peut pas être supprimée.
  */
 export async function deleteUnit(actor, id) {
     await requireManage(actor);
@@ -506,6 +507,22 @@ export async function deleteUnit(actor, id) {
             unitId,
             connection
         );
+
+        const [products] = await connection.execute(`
+            SELECT id
+            FROM products
+            WHERE unit_id = ?
+              AND deleted_at IS NULL
+            LIMIT 1
+            FOR UPDATE
+        `, [unitId]);
+
+        if (products.length > 0) {
+            throw createError(
+                409,
+                'Impossible de supprimer cette unité : elle est utilisée par un ou plusieurs produits.'
+            );
+        }
 
         await repository.softDeleteUnit(
             unitId,

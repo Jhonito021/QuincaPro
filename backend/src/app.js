@@ -12,6 +12,7 @@ import authRoutes from './modules/auth/auth.local.routes.js';
 import usersRoutes from './modules/users/users.local.routes.js';
 import categoriesLocalRoutes from './modules/categories/categories.local.routes.js';
 import unitsLocalRoutes from './modules/units/units.local.routes.js';
+import productsLocalRoutes from './modules/products/products.local.routes.js';
 
 const app = express();
 
@@ -75,6 +76,7 @@ app.use('/api/users', usersRoutes);
 // Module 03 — Catégories et unités.
 app.use('/api/categories', categoriesLocalRoutes);
 app.use('/api/units', unitsLocalRoutes);
+app.use('/api/products', productsLocalRoutes);
 
 
 /**

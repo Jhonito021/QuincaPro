@@ -16,6 +16,10 @@ import * as repository
     from './categories.local.repository.js';
 
 import {
+    categoryHasProducts
+} from '../products/products.local.repository.js';
+
+import {
     validateCategoryId,
     validateCategoryFilters,
     validateCreateCategory,
@@ -295,11 +299,12 @@ export function changeStatus(
     });
 }
 
+
 /**
- * Suppression logique.
+ * Suppression logique d'une catégorie.
  *
- * La protection des catégories utilisées par
- * des produits sera intégrée au module 04.
+ * Une catégorie utilisée par un produit
+ * non supprimé ne peut pas être supprimée.
  */
 export function deleteCategory(actor, id) {
     requireManage(actor);
@@ -311,6 +316,13 @@ export function deleteCategory(actor, id) {
 
         requireCategory(categoryId);
 
+        if (categoryHasProducts(categoryId)) {
+            throw createError(
+                409,
+                'Impossible de supprimer cette catégorie : elle est utilisée par un ou plusieurs produits.'
+            );
+        }
+
         repository.softDeleteCategory(
             categoryId
         );
@@ -321,3 +333,4 @@ export function deleteCategory(actor, id) {
         };
     });
 }
+

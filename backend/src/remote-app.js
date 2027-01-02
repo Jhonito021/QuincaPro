@@ -10,6 +10,7 @@ import authRoutes from './modules/auth/auth.remote.routes.js';
 import usersRoutes from './modules/users/users.remote.routes.js';
 import categoriesRemoteRoutes from './modules/categories/categories.remote.routes.js';
 import unitsRemoteRoutes from './modules/units/units.remote.routes.js';
+import productsRemoteRoutes from './modules/products/products.remote.routes.js';
 
 const app = express();
 
@@ -75,6 +76,7 @@ app.use('/api/users', usersRoutes);
 // Module 03 — Catégories et unités.
 app.use('/api/categories', categoriesRemoteRoutes);
 app.use('/api/units', unitsRemoteRoutes);
+app.use('/api/products', productsRemoteRoutes);
 
 /**
  * Routes introuvables.

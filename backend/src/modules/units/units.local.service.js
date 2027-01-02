@@ -16,6 +16,10 @@ import * as repository
     from './units.local.repository.js';
 
 import {
+    unitHasProducts
+} from '../products/products.local.repository.js';
+
+import {
     validateUnitId,
     validateUnitFilters,
     validateCreateUnit,
@@ -323,11 +327,12 @@ export function changeStatus(
     });
 }
 
+
 /**
- * Suppression logique.
+ * Suppression logique d'une unité.
  *
- * La protection des unités utilisées par
- * des produits sera intégrée au module 04.
+ * Une unité utilisée par un produit
+ * non supprimé ne peut pas être supprimée.
  */
 export function deleteUnit(actor, id) {
     requireManage(actor);
@@ -338,6 +343,13 @@ export function deleteUnit(actor, id) {
         requireManage(actor);
 
         requireUnit(unitId);
+
+        if (unitHasProducts(unitId)) {
+            throw createError(
+                409,
+                'Impossible de supprimer cette unité : elle est utilisée par un ou plusieurs produits.'
+            );
+        }
 
         repository.softDeleteUnit(unitId);
 
