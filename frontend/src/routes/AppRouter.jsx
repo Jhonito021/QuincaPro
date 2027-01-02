@@ -12,20 +12,16 @@ import ProtectedRoute from './ProtectedRoute.jsx';
 import LoginPage from '../modules/auth/LoginPage.jsx';
 import UsersPage from '../modules/users/UsersPage.jsx';
 
+import CategoriesPage from '../modules/categories/CategoriesPage.jsx';
+import UnitsPage from '../modules/units/UnitsPage.jsx';
+
 import { ROLES } from '../constants/roles.js';
 
-/**
- * Page provisoire pour les modules
- * qui ne sont pas encore développés.
- */
 function PlaceholderPage({ title }) {
     return (
         <div className="placeholder-page">
             <h1>{title}</h1>
-
-            <p>
-                Ce module est en cours de développement.
-            </p>
+            <p>Ce module est en cours de développement.</p>
         </div>
     );
 }
@@ -34,25 +30,13 @@ export default function AppRouter() {
     return (
         <HashRouter>
             <Routes>
-
-                {/* Route publique */}
-
                 <Route
                     path="/login"
                     element={<LoginPage />}
                 />
 
-                {/* Routes protégées */}
-
                 <Route element={<ProtectedRoute />}>
-
-                    <Route
-                        path="/"
-                        element={<AppLayout />}
-                    >
-
-                        {/* Redirection principale */}
-
+                    <Route path="/" element={<AppLayout />}>
                         <Route
                             index
                             element={
@@ -63,45 +47,33 @@ export default function AppRouter() {
                             }
                         />
 
-                        {/* Administrateur et Caissier */}
-
                         <Route
                             path="dashboard"
                             element={
-                                <PlaceholderPage
-                                    title="Tableau de bord"
-                                />
+                                <PlaceholderPage title="Tableau de bord" />
                             }
                         />
 
                         <Route
                             path="products"
                             element={
-                                <PlaceholderPage
-                                    title="Produits"
-                                />
+                                <PlaceholderPage title="Produits" />
                             }
                         />
 
                         <Route
                             path="sales"
                             element={
-                                <PlaceholderPage
-                                    title="Ventes"
-                                />
+                                <PlaceholderPage title="Ventes" />
                             }
                         />
 
                         <Route
                             path="customers"
                             element={
-                                <PlaceholderPage
-                                    title="Clients"
-                                />
+                                <PlaceholderPage title="Clients" />
                             }
                         />
-
-                        {/* Routes réservées à l'administrateur */}
 
                         <Route
                             element={
@@ -110,89 +82,64 @@ export default function AppRouter() {
                                 />
                             }
                         >
-
                             <Route
                                 path="categories"
-                                element={
-                                    <PlaceholderPage
-                                        title="Catégories"
-                                    />
-                                }
+                                element={<CategoriesPage />}
                             />
 
                             <Route
                                 path="units"
-                                element={
-                                    <PlaceholderPage
-                                        title="Unités"
-                                    />
-                                }
+                                element={<UnitsPage />}
                             />
 
                             <Route
                                 path="suppliers"
                                 element={
-                                    <PlaceholderPage
-                                        title="Fournisseurs"
-                                    />
+                                    <PlaceholderPage title="Fournisseurs" />
                                 }
                             />
 
                             <Route
                                 path="supplies"
                                 element={
-                                    <PlaceholderPage
-                                        title="Approvisionnements"
-                                    />
+                                    <PlaceholderPage title="Approvisionnements" />
                                 }
                             />
 
                             <Route
                                 path="stocks"
                                 element={
-                                    <PlaceholderPage
-                                        title="Stocks"
-                                    />
+                                    <PlaceholderPage title="Stocks" />
                                 }
                             />
 
                             <Route
                                 path="inventories"
                                 element={
-                                    <PlaceholderPage
-                                        title="Inventaires"
-                                    />
+                                    <PlaceholderPage title="Inventaires" />
                                 }
                             />
 
                             <Route
                                 path="losses"
                                 element={
-                                    <PlaceholderPage
-                                        title="Pertes et casses"
-                                    />
+                                    <PlaceholderPage title="Pertes" />
                                 }
                             />
 
                             <Route
                                 path="finances"
                                 element={
-                                    <PlaceholderPage
-                                        title="Finances"
-                                    />
+                                    <PlaceholderPage title="Finances" />
                                 }
                             />
 
                             <Route
                                 path="reports"
                                 element={
-                                    <PlaceholderPage
-                                        title="Rapports"
-                                    />
+                                    <PlaceholderPage title="Rapports" />
                                 }
                             />
-
-                            {/* Module 02 - Utilisateurs */}
 
                             <Route
                                 path="users"
@@ -202,37 +149,26 @@ export default function AppRouter() {
                             <Route
                                 path="sync"
                                 element={
-                                    <PlaceholderPage
-                                        title="Synchronisation"
-                                    />
+                                    <PlaceholderPage title="Synchronisation" />
                                 }
                             />
 
                             <Route
                                 path="backups"
                                 element={
-                                    <PlaceholderPage
-                                        title="Sauvegardes"
-                                    />
+                                    <PlaceholderPage title="Sauvegardes" />
                                 }
                             />
 
                             <Route
                                 path="settings"
                                 element={
-                                    <PlaceholderPage
-                                        title="Paramètres"
-                                    />
+                                    <PlaceholderPage title="Paramètres" />
                                 }
                             />
-
                         </Route>
-
                     </Route>
-
                 </Route>
-
-                {/* Route inconnue */}
 
                 <Route
                     path="*"
@@ -243,7 +179,6 @@ export default function AppRouter() {
                         />
                     }
                 />
-
             </Routes>
         </HashRouter>
     );
